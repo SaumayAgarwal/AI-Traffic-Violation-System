@@ -7,11 +7,18 @@
 
 <body>
 
+<label>From:</label>
+<input type="time" id="startTime">
+
+<label>To:</label>
+<input type="time" id="endTime">
+
+<button onclick="applyTimeFilter()">Filter</button>
+<button onclick="resetFilter()">Reset</button>
+
 <input type="text" id="search" placeholder="Search by plate number..." onkeyup="filterTable()" style="padding:8px;width:300px;">
 
 <h2>Helmet Violation Dashboard</h2>
-
-<h3>Total Violations: <span id="count">0</span></h3>
 
 <h3>Total Violations: <span id="count">0</span></h3>
 
@@ -43,9 +50,18 @@ function loadViolations() {
 
         data.reverse().forEach(v => {
 
+            let formattedTime = v.Time.replace(/-/g, ":").substring(0,5)
+
+            if(startTime && endTime){
+                if(formattedTime < startTime || formattedTime > endTime){
+                    return
+                }
+            }
+
             let row = `
             <tr>
             <td>${v.Time}</td>
+            <td>${v.Camera || "-"}</td>
             <td>${v.Plate || "Unknown"}</td>
             <td>${v["Violation Type"]}</td>
             <td>
@@ -57,6 +73,7 @@ function loadViolations() {
             `
 
             table.innerHTML += row
+
         })
 
         document.getElementById("count").innerText = data.length
@@ -124,6 +141,56 @@ function filterTable(){
 
     })
 
+}
+
+</script>
+
+<script>
+
+let startTime = null
+let endTime = null
+
+function filterByTime(){
+
+    let start = document.getElementById("startTime").value
+    let end = document.getElementById("endTime").value
+
+    let rows = document.querySelectorAll("#table-body tr")
+
+    rows.forEach(row => {
+
+        let time = row.children[0].innerText
+
+        // convert CSV time 14-23-55 -> 14:23
+        let formattedTime = time.replace(/-/g, ":").substring(0,5)
+
+        if(formattedTime >= start && formattedTime <= end){
+            row.style.display = ""
+        }else{
+            row.style.display = "none"
+        }
+
+    })
+}
+
+</script>
+
+<script>
+
+function applyTimeFilter(){
+    startTime = document.getElementById("startTime").value
+    endTime = document.getElementById("endTime").value
+    loadViolations()
+}
+
+</script>
+
+<script>
+
+function resetFilter(){
+    startTime = null
+    endTime = null
+    loadViolations()
 }
 
 </script>
