@@ -224,7 +224,7 @@ requirements.txt
 
 
 
-\### 1 Clone repository -> git clone https://github.com/yourusername/AI-Traffic-Violation-System.git
+\### 1 Clone repository -> https://github.com/SaumayAgarwal/AI-Traffic-Violation-System
 
 
 
