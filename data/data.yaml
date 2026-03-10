@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 3
+names: ['helmet', 'motorcycle', 'person']
+
+roboflow:
+  workspace: ppe-ymxgw
+  project: motorcycle-helmet-detection-kzoqf
+  version: 7
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/ppe-ymxgw/motorcycle-helmet-detection-kzoqf/dataset/7

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Traffic Violations</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<input type="text" id="search" placeholder="Search by plate number..." onkeyup="filterTable()" style="padding:8px;width:300px;">
+
+<h2>Helmet Violation Dashboard</h2>
+
+<h3>Total Violations: <span id="count">0</span></h3>
+
+<h3>Total Violations: <span id="count">0</span></h3>
+
+<canvas id="violationChart" width="400" height="150"></canvas>
+
+<table border="1">
+<thead>
+<tr>
+<th>Time</th>
+<th>Plate</th>
+<th>Violation</th>
+<th>Snapshot</th>
+</tr>
+</thead>
+
+<tbody id="table-body"></tbody>
+
+</table>
+
+<script>
+function loadViolations() {
+
+    fetch("/violations")
+    .then(res => res.json())
+    .then(data => {
+
+        let table = document.getElementById("table-body")
+        table.innerHTML = ""
+
+        data.reverse().forEach(v => {
+
+            let row = `
+            <tr>
+            <td>${v.Time}</td>
+            <td>${v.Plate || "Unknown"}</td>
+            <td>${v["Violation Type"]}</td>
+            <td>
+            <a href="/violation/${v.Image}" target="_blank">
+            <img src="/snapshot/${v.Image}" width="200">
+            </a>
+            </td>
+            </tr>
+            `
+
+            table.innerHTML += row
+        })
+
+        document.getElementById("count").innerText = data.length
+        updateChart(data)
+    })
+}
+
+loadViolations()
+setInterval(loadViolations, 3000)
+</script>
+
+<script>
+
+let chart
+
+function updateChart(data){
+
+    let times = {}
+    
+    data.forEach(v => {
+        let t = v.Time.split(":")[0] + ":00"
+        times[t] = (times[t] || 0) + 1
+    })
+
+    let labels = Object.keys(times)
+    let values = Object.values(times)
+
+    if(chart){
+        chart.destroy()
+    }
+
+    let ctx = document.getElementById("violationChart").getContext("2d")
+
+    chart = new Chart(ctx,{
+        type:'bar',
+        data:{
+            labels:labels,
+            datasets:[{
+                label:"Violations per hour",
+                data:values
+            }]
+        }
+    })
+
+}
+
+</script>
+
+<script>
+
+function filterTable(){
+
+    let input = document.getElementById("search").value.toUpperCase()
+    let rows = document.querySelectorAll("#table-body tr")
+
+    rows.forEach(row => {
+
+        let plate = row.children[1].innerText.toUpperCase()
+
+        if(plate.includes(input)){
+            row.style.display = ""
+        }else{
+            row.style.display = "none"
+        }
+
+    })
+
+}
+
+</script>
+
+</body>
+</html>
